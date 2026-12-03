@@ -351,7 +351,7 @@ const R=[{
   I("chk","bone-in chicken thighs & drumsticks",1500,"g","l","Chicken"),I("but","butter",100,"g","l","Chicken"),I("gar","garlic cloves, from 1 whole head, unpeeled",10,"pc","l","Chicken"),I("bay","bay leaves",3,"pc","s","Chicken"),I("ros","rosemary",5,"sprig","s","Chicken"),I("wine","white wine",100,"ml","l","Chicken",1),I("hon","honey",1,"tbsp","l","Chicken"),I("pap","smoked paprika",1,"tsp","s","Chicken"),I("chi","chilli flakes",.5,"tsp","s","Chicken"),I("caj","cajun seasoning",1,"tsp","s","Chicken"),
   I("wat","cold water, bones from the chicken, 1 tbsp vinegar",2500,"ml","l","Stock"),
   I("oni","brown onions",4,"pc","l","Soup base"),I("bb","butter",40,"g","l","Soup base"),I("clo","cloves",4,"pc","s","Soup base"),I("pot","potato, peeled and cubed",200,"g","l","Soup base",1),I("stk","chicken stock",1500,"ml","l","Soup base"),
-  I("cau","cauliflower",500,"g","l","Roasted vegetables"),I("par","parsnips",400,"g","l","Roasted vegetables",1),I("cum","cumin seeds",1,"tsp","s","Roasted vegetables"),I("cor","coriander seeds",1,"tsp","s","Roasted vegetables"),I("tur","turmeric",.5,"tsp","s","Roasted vegetables"),I("oil","oil",2,"tbsp","l","Roasted vegetables"),
+  I("cau","cauliflower",500,"g","l","Roasted vegetables"),I("par","parsnips",400,"g","l","Roasted vegetables",1),I("cum","cumin seeds",1,"tsp","s","Roasted vegetables"),I("tur","turmeric",.5,"tsp","s","Roasted vegetables"),I("oil","oil",2,"tbsp","l","Roasted vegetables"),
   I("pork","minced pork",320,"g","l","Meatballs"),I("beef","minced beef",80,"g","l","Meatballs"),I("bre","breadcrumbs soaked in milk",2,"tbsp","l","Meatballs"),
   I("shi","dried shiitake",15,"g","l","Mushrooms & lentils"),I("mus","fresh mushrooms",250,"g","l","Mushrooms & lentils"),I("len","black lentils",100,"g","l","Mushrooms & lentils"),I("lee","leek",1,"pc","l","Mushrooms & lentils"),I("lb","butter",15,"g","l","Mushrooms & lentils"),
   I("lem","lemon, juiced",.5,"pc","s","Finish")],
@@ -365,7 +365,7 @@ const R=[{
   ["Stock","Simmer at 88–95 °C for 2–3 hours, never a rolling boil. Strain, cool below 5 °C within 2 hours and lift off the fat.",150],
   ["Soup base","Caramelise {oni} in {bb} on low heat, stirring often.",40],
   ["Soup base","Add {clo}, the roasted garlic cloves, 2–3 tbsp tray butter and juices, {stk} and {pot}. Simmer, then remove cloves and bay.",20],
-  ["Roasted vegetables","Toast and crush {cum} and {cor}. Toss {cau} and {par} with {tur}, {oil} and salt. Roast at 220 °C, then grill the last 3–5 minutes.",28],
+  ["Roasted vegetables","Toast and crush {cum}. Toss {cau} and {par} with {tur}, {oil} and salt. Roast at 220 °C, then grill the last 3–5 minutes.",28],
   ["Roasted vegetables","Add to the pot, simmer 10 minutes, then blend with a stick blender until smooth.",10],
   ["Meatballs","Mix {pork} and {beef} with {bre}, salt, pepper and paprika. Roll 2 cm balls and bake at 200 °C.",13],
   ["Mushrooms & lentils","Soak {shi} in 60–70 °C water. Keep the liquid.",25],
@@ -399,8 +399,8 @@ function amt(i,n,base){
  let f=n/base;
  if(i.s=="s"&&f!=1)f=f>1?1+(f-1)*.75:1-(1-f)*.75;
  let v=i.a*f,u=i.u,out;
- if(u=="g"){const r=v<100?5:v<500?10:25;v=Math.max(r,Math.round(v/r)*r);out=v>=1000?(+(v/1000).toFixed(2))+" kg":v+" g"}
- else if(u=="ml"){const r=v<100?5:v<500?25:50;v=Math.max(r,Math.round(v/r)*r);out=v>=1000?(+(v/1000).toFixed(2))+" l":v+" ml"}
+ if(u=="g"){const r=v<10?1:v<100?5:v<500?10:25;v=Math.max(r,Math.round(v/r)*r);out=v>=1000?(+(v/1000).toFixed(2))+" kg":v+" g"}
+ else if(u=="ml"){const r=v<10?2.5:v<100?5:v<500?25:50;v=Math.max(r,Math.round(v/r)*r);out=v>=1000?(+(v/1000).toFixed(2))+" l":v+" ml"}
  else if(u=="tsp"||u=="tbsp"){v=Math.max(.25,Math.round(v*4)/4);out=frac(v)+" "+u}
  else{const half=i.a%1!=0;v=half?Math.max(.5,Math.round(v*2)/2):Math.max(1,Math.round(v));out=(v%1?frac(v):v)+(u=="pc"?"":" "+u)}
  return (i.e||i.s=="s"?"~":"")+out;
@@ -429,7 +429,7 @@ function render(){
 }
 document.addEventListener("click",e=>{
  const t=e.target.closest("[data-r],[data-p],#gocook");if(!t)return;
- if(t.dataset.r!=null){cur=+t.dataset.r;n=R[cur].base>=6?6:4;render()}
+ if(t.dataset.r!=null){cur=+t.dataset.r;n=[2,4,6,8,10].includes(R[cur].base)?R[cur].base:(R[cur].base>=6?6:4);render()}
  else if(t.dataset.p){n=+t.dataset.p;render()}
  else cookOpen();
 });
@@ -469,7 +469,7 @@ R.push({title:"Creamy caramelised fennel, onion & parsnip soup",tab:"Fennel & on
   I("gc","fresh goat cheese",115,"g","l","To serve"),I("wa","walnuts, roasted",40,"g","l","To serve",1)],
  st:[["Base","Melt {bu} in a large pot on medium heat. Add {on} and {fe} and cook slowly, stirring now and then, until deep golden brown, sweet and jammy.",35],
   ["Base","Stir in {ga}, {pa} and {th}. Cook until fragrant.",3],
-  ["Liquid","Pour in {co} and let it bubble hard for about 30 seconds to burn off the harsh alcohol (or flame it carefully if you prefer)."],
+  ["Liquid","Pour in and let it bubble hard for about 30 seconds to burn off the harsh alcohol (or flame it carefully if you prefer)."],
   ["Liquid","Straight away add {sh} and scrape up all the caramelised bits from the bottom of the pot. Simmer until the alcohol smell is gone.",3],
   ["Liquid","Add {st}, bring to a boil, then lower the heat, cover and simmer until the parsnips are completely tender.",20],
   ["Liquid","Blend with a stick blender until silky. Season with {sp}."],
@@ -489,11 +489,11 @@ R.push({title:"French onion soup",tab:"French onion",sub:"Onions caramelised slo
   ["Topping","Ladle the soup into ovenproof bowls, float the toast on top and cover with {gr}. Grill until melted, bubbling and golden. Rest 5 minutes before serving.",3]],
  hack:["Make it gluten-free.|Skip the flour and use gluten-free bread.","Don’t rush the onions.|If they brown too fast, lower the heat or add a splash of water.","Make it ahead.|The soup tastes even better the next day. Add the toast and cheese and grill just before serving.","More depth.|A dash of Worcestershire or a splash of sherry vinegar at the end lifts the sweetness."]});
 R.push({title:"Brussels sprout & cauliflower salad with freekeh",tab:"Brussels & cauliflower",sub:"A home version inspired by the Cuckoo Callay menu: charred sprouts, spiced roast cauliflower, freekeh, shaved fennel, pomegranate, herbs and labneh with sumac.",base:4,active:40,total:70,
- ing:[I("cf","cauliflower, in florets",500,"g","l","Roasted vegetables"),I("bs","Brussels sprouts, halved",400,"g","l","Roasted vegetables"),I("oi","olive oil",4,"tbsp","l","Roasted vegetables"),I("cu","ground cumin",1,"tsp","s","Roasted vegetables"),I("co","ground coriander",1,"tsp","s","Roasted vegetables"),I("tu","turmeric",.5,"tsp","s","Roasted vegetables"),
+ ing:[I("cf","cauliflower, in florets",500,"g","l","Roasted vegetables"),I("bs","Brussels sprouts, halved",400,"g","l","Roasted vegetables"),I("oi","olive oil",4,"tbsp","l","Roasted vegetables"),I("cu","ground cumin",1,"tsp","s","Roasted vegetables"),I("tu","turmeric",.5,"tsp","s","Roasted vegetables"),
   I("fk","freekeh",150,"g","l","Freekeh"),I("wt","water or stock",450,"ml","l","Freekeh"),
-  I("fe","fennel bulb, shaved very thinly",1,"pc","l","Salad"),I("lm","lemon, juiced",1,"pc","s","Salad"),I("o2","extra-virgin olive oil",3,"tbsp","l","Salad"),I("he","parsley, coriander and mint leaves",30,"g","l","Salad"),I("po","pomegranate seeds",80,"g","l","Salad"),I("du","dukkah",3,"tbsp","l","Salad"),
+  I("fe","fennel bulb, shaved very thinly",1,"pc","l","Salad"),I("lm","lemon, juiced",1,"pc","s","Salad"),I("o2","extra-virgin olive oil",3,"tbsp","l","Salad"),I("he","parsley and mint leaves",30,"g","l","Salad"),I("po","pomegranate seeds",80,"g","l","Salad"),I("du","dukkah",3,"tbsp","l","Salad"),
   I("lb","labneh",200,"g","l","To serve"),I("su","sumac",1,"tsp","s","To serve")],
- st:[["Roasted vegetables","Heat the oven to 220 °C. Toss {cf} with 3 tbsp of the {oi}, {cu}, {co}, {tu} and salt. Roast on one tray until golden and tender.",25],
+ st:[["Roasted vegetables","Heat the oven to 220 °C. Toss {cf} with 3 tbsp of the {oi}, {cu}, {tu} and salt. Roast on one tray until golden and tender.",25],
   ["Roasted vegetables","Toss {bs} with the rest of the oil and salt. Roast cut side down on a second tray until deeply browned and crisp at the edges.",20],
   ["Freekeh","Rinse {fk} and simmer in {wt} with a pinch of salt until tender but chewy. Drain and let it steam dry.",20],
   ["Salad","Dress the shaved {fe} with the juice of {lm} and {o2}. Season with salt and pepper."],
@@ -503,29 +503,144 @@ R.push({title:"Brussels sprout & cauliflower salad with freekeh",tab:"Brussels &
 R.push({title:"Chilli scramble with mushroom & eggplant XO",tab:"Chilli scramble",sub:"A home version inspired by the Cuckoo Callay menu: soft scrambled eggs with fermented chilli, a sticky mushroom and eggplant XO, curry leaves, crispy shallots and toasted roti.",base:2,active:40,total:55,
  ing:[I("ep","eggplant, in small dice",300,"g","l","Mushroom & eggplant XO"),I("mu","shiitake or oyster mushrooms, chopped",150,"g","l","Mushroom & eggplant XO"),I("o1","neutral oil",3,"tbsp","l","Mushroom & eggplant XO"),I("ga","garlic cloves, minced",3,"pc","s","Mushroom & eggplant XO"),I("fx","fermented chilli paste",1,"tbsp","s","Mushroom & eggplant XO"),I("so","soy sauce",1,"tbsp","s","Mushroom & eggplant XO"),I("sg","sugar",1,"tsp","l","Mushroom & eggplant XO"),
   I("eg","eggs",6,"pc","l","Soft scrambled eggs"),I("bu","butter",20,"g","l","Soft scrambled eggs"),I("fc","fermented chilli paste",2,"tbsp","s","Soft scrambled eggs"),
-  I("cl","curry leaves",1,"sprig","l","To finish"),I("o2","oil for frying the leaves",2,"tbsp","l","To finish"),I("cs","crispy fried shallots",3,"tbsp","l","To finish"),I("cc","coriander",20,"g","l","To finish"),I("li","lime",1,"pc","l","To finish"),I("ro","roti paratha",2,"pc","l","To finish")],
+  I("cl","curry leaves",1,"sprig","l","To finish"),I("o2","oil for frying the leaves",2,"tbsp","l","To finish"),I("cs","crispy fried shallots",3,"tbsp","l","To finish"),I("li","lime",1,"pc","l","To finish"),I("ro","roti paratha",2,"pc","l","To finish")],
  st:[["Mushroom & eggplant XO","Heat {o1} in a wide pan. Fry {ep} until deeply browned and soft, then add {mu} and cook until golden.",15],
   ["Mushroom & eggplant XO","Add {ga}, {fx}, {so} and {sg}. Cook until sticky and jammy, then set aside.",4],
   ["To finish","Fry {cl} in {o2} for 20–30 seconds until crisp. Stand back, as the oil spits. Drain on paper."],
   ["To finish","Toast {ro} in a dry pan until blistered and flaky, then tear it up.",3],
   ["Soft scrambled eggs","Whisk {eg} with {fc} and salt. Melt {bu} in a non-stick pan on low heat and stir gently until soft, creamy and only just set.",4],
-  ["To finish","Pile the eggs on plates. Top with the XO, the roti, the curry leaves, {cs}, {cc} and a squeeze of {li}."]],
+  ["To finish","Pile the eggs on plates. Top with the XO, the roti, the curry leaves, {cs} and a squeeze of {li}."]],
  hack:["Add crunch.|Serve with a crumbed soft egg croquette, as in some of the photos.","Add a side.|A small bowl of kimchi goes well with the chilli and eggs.","Save time.|Use shop-bought chilli crisp and fried shallots.","Don’t overcook the eggs.|Take the pan off the heat while they still look slightly wet."]});
 R.push({title:"Cuckoo’s nest bowl with wild grains, greens and poached egg",tab:"Cuckoo’s nest",sub:"A home version inspired by the Cuckoo Callay menu: wild grains with sauteed greens, spicy chermoula, herbed labneh, almonds and a 63° egg in a crisp pastry nest.",base:2,active:50,total:80,
  ing:[I("ka","kataifi pastry (shredded filo)",60,"g","l","Crispy nest"),I("bu","butter, melted",30,"g","l","Crispy nest"),
   I("gr","mixed wild grains (wild rice, red quinoa, brown rice)",120,"g","l","Wild grains"),I("wt","water",300,"ml","l","Wild grains"),
   I("br","broccolini",150,"g","l","Greens"),I("sn","snow peas",80,"g","l","Greens"),I("pe","fresh or frozen peas",100,"g","l","Greens"),I("ke","baby kale",60,"g","l","Greens"),I("ol","olive oil",1,"tbsp","l","Greens"),I("g1","garlic cloves, sliced",1,"pc","s","Greens"),
-  I("pa","parsley",15,"g","l","Spicy chermoula"),I("co","coriander",15,"g","l","Spicy chermoula"),I("g2","garlic cloves",1,"pc","s","Spicy chermoula"),I("ch","chilli flakes",1,"tsp","s","Spicy chermoula"),I("cu","ground cumin",.5,"tsp","s","Spicy chermoula"),I("pk","smoked paprika",.5,"tsp","s","Spicy chermoula"),I("lm","lemon juice",1,"tbsp","s","Spicy chermoula"),I("o2","olive oil",3,"tbsp","l","Spicy chermoula"),
+  I("pa","parsley",15,"g","l","Spicy chermoula"),I("g2","garlic cloves",1,"pc","s","Spicy chermoula"),I("ch","chilli flakes",1,"tsp","s","Spicy chermoula"),I("cu","ground cumin",.5,"tsp","s","Spicy chermoula"),I("pk","smoked paprika",.5,"tsp","s","Spicy chermoula"),I("lm","lemon juice",1,"tbsp","s","Spicy chermoula"),I("o2","olive oil",3,"tbsp","l","Spicy chermoula"),
   I("lb","labneh",100,"g","l","To serve"),I("he","chopped soft herbs (mint, dill, chives)",1,"tbsp","l","To serve"),I("al","almonds, soaked, dried and roasted, chopped",30,"g","l","To serve"),I("eg","eggs, for 63 °C eggs",2,"pc","l","To serve")],
  st:[["Eggs","Start first. Hold a pot of water at 63 °C with a thermometer (or use a sous-vide stick). Lower in {eg} and cook for 45–60 minutes.",45],
   ["Crispy nest","Heat the oven to 180 °C. Toss {ka} with {bu} and press into greased ramekins or a muffin tin to form nests."],
   ["Crispy nest","Bake until golden and crisp. Cool before lifting out.",15],
   ["Wild grains","Simmer {gr} in {wt} with salt until tender but still chewy. Drain.",30],
-  ["Spicy chermoula","Blend {pa}, {co}, {g2}, {ch}, {cu}, {pk}, {lm} and {o2} into a loose green sauce. Season."],
+  ["Spicy chermoula","Blend {pa}, {g2}, {ch}, {cu}, {pk}, {lm} and {o2} into a loose green sauce. Season."],
   ["Greens","Sauté {br} and {sn} in {ol} with {g1} for 3 minutes. Add {pe} and {ke} and cook 2 minutes more, until bright and just tender.",5],
   ["To serve","Toss the warm grains with the greens and half of the chermoula. Mix {lb} with {he}."],
   ["To serve","Pile into bowls. Rest a nest on top, crack an egg into it, and add the herbed labneh, {al} and the rest of the chermoula."]],
  hack:["No water bath?|Use a soft-boiled or poached egg instead, about 6 minutes.","Make it gluten-free.|Make the nest from grated, squeezed potato fried or baked until crisp.","Activated almonds.|Soak almonds in salted water for 8–12 hours, drain, dry and roast.","Save time.|Use ready-cooked grain pouches and shop-bought chermoula."]});
+// ---- Recipes added in round 3 (indices 8-17). kcal and protein are per person and are estimates.
+R.push({title:"Juanita’s carrot cake",tab:"Carrot cake",sub:"A moist carrot cake with pineapple and walnuts under a cream cheese frosting made with less sugar than usual. Amounts are for one cake (about 10 slices).",base:10,active:30,total:180,kcal:945,pr:9,
+ ing:[I("ca","carrots, peeled and grated",330,"g","l","Cake"),I("fl","plain flour",250,"g","l","Cake"),I("su","sugar",400,"g","l","Cake"),I("bp","baking powder",5,"g","l","Cake"),I("bs","bicarbonate of soda",10,"g","l","Cake"),I("ci","ground cinnamon",3,"g","s","Cake"),I("eg","eggs",4,"pc","l","Cake"),I("oi","vegetable oil",240,"ml","l","Cake"),I("va","vanilla extract",5,"ml","l","Cake"),I("pi","crushed pineapple, with its juice (canned)",200,"g","l","Cake"),I("wa","walnuts, chopped",90,"g","l","Cake"),
+  I("cc","cream cheese",500,"g","l","Cream cheese frosting"),I("is","icing sugar",300,"g","l","Cream cheese frosting"),I("bu","unsalted butter, softened",115,"g","l","Cream cheese frosting"),I("v2","vanilla extract",10,"ml","l","Cream cheese frosting")],
+ st:[["Prepare","Heat the oven to 150 °C and grease a cake tin."],
+  ["Batter","In a large bowl mix {fl}, {ca}, {su}, {bs}, {bp} and {ci}."],
+  ["Batter","Stir in {eg}, {oi}, {va}, {pi} and {wa}."],
+  ["Bake","Pour the batter into the tin and bake until a skewer comes out clean.",90],
+  ["Bake","Cool the cake completely."],
+  ["Frosting","Beat {cc}, {is}, {bu} and {v2} until smooth."],
+  ["Frosting","Frost the cooled cake."]],
+ hack:["Less sweet.|The frosting is the reduced-sweetness version, with 300 g icing sugar."]});
+R.push({title:"Petit-Beurre cake",tab:"Petit-Beurre cake",sub:"A no-bake cake of coffee-dipped Petit-Beurre biscuits layered with custard butter cream and coated in chocolate sprinkles. Best after 24–48 hours in the fridge.",base:10,active:40,total:100,kcal:980,pr:4,
+ ing:[I("co","strong coffee",500,"ml","l","Coffee"),I("li","cognac (or Frangelico, Tia Maria, rum or Baileys), stirred into the coffee",null,"optional, to taste","s","Coffee"),
+  I("bu","unsalted butter, softened",600,"g","l","Butter cream"),I("is","icing sugar",500,"g","l","Butter cream"),I("cu","custard powder",175,"g","l","Butter cream"),
+  I("bi","Petit-Beurre biscuits",2,"packs","l","Assembly"),I("sp","chocolate sprinkles",250,"g","l","Assembly")],
+ st:[["Butter cream","Beat {bu} and {is} until smooth."],
+  ["Butter cream","Mix in {cu}."],
+  ["Coffee","Prepare {co}. Stir in {li} if you like."],
+  ["Assemble","Lay a first layer of {bi} in the dish, dry."],
+  ["Assemble","Spread a layer of the butter mixture over the biscuits."],
+  ["Assemble","Dip the next layer of biscuits briefly in the coffee and lay them on top. Repeat the layers until everything is used."],
+  ["Finish","Coat the top and sides with the remaining butter mixture, then cover with {sp}."],
+  ["Chill","Refrigerate for at least 1 hour.",60]],
+ hack:["Make it ahead.|The cake is best after 24–48 hours in the fridge.","Boozy version.|Add cognac, Frangelico, Tia Maria, rum or Baileys to the coffee."]});
+R.push({title:"Berry crumble",tab:"Berry crumble",sub:"Frozen mixed berries under a quick almond crumble, baked until golden.",base:6,active:10,total:40,kcal:390,pr:6,
+ ing:[I("fb","frozen mixed berries",800,"g","l","Filling"),
+  I("af","almond flour",100,"g","l","Crumble"),I("fl","plain flour",75,"g","l","Crumble"),I("su","sugar",100,"g","l","Crumble"),I("bu","butter, melted (or use liquid margarine)",100,"g","l","Crumble"),I("sa","salt",null,"1 pinch","s","Crumble")],
+ st:[["Prepare","Heat the oven to 200 °C."],
+  ["Prepare","Fill a greased baking dish with {fb}."],
+  ["Crumble","Mix {af}, {fl}, {su}, {bu} and {sa} until crumbly, then spread over the fruit."],
+  ["Bake","Bake until golden.",30]],
+ hack:["Dairy-free.|Use liquid margarine instead of melted butter.","Straight from the freezer.|The berries go into the dish frozen."]});
+R.push({title:"Belgian beef stew (stoofvlees)",tab:"Stoofvlees",sub:"Beef slowly stewed with onions and dark Belgian beer, sweetened with Liège syrup and thickened with mustard bread.",base:4,active:40,total:180,kcal:650,pr:54,
+ ing:[I("on","brown onions, thinly sliced",300,"g","l","Onions"),I("bu","butter",28,"g","l","Onions"),
+  I("be","beef chuck or stewing beef",1000,"g","l","Beef"),I("sa","salt",null,"to taste","s","Beef"),I("pe","black pepper",null,"to taste","s","Beef"),
+  I("br","dark Belgian beer",660,"ml","l","Braise"),I("ba","bay leaves",2,"pc","s","Braise"),I("th","fresh thyme sprigs",2,"sprig","s","Braise"),I("cl","clove",1,"pc","s","Braise"),I("ly","Liège syrup",30,"g","l","Braise"),I("bd","bread",1,"slice","l","Braise"),I("mu","mustard",30,"g","l","Braise"),
+  I("vi","vinegar",15,"ml","s","Finish")],
+ st:[["Onions","Cook {on} gently in {bu}."],
+  ["Beef","Brown the {be} in a separate pan. Season with {sa} and {pe}."],
+  ["Braise","Combine the beef with the onions."],
+  ["Braise","Deglaze the pan with {br} and add it to the pot."],
+  ["Braise","Add {ba}, {th} and {cl}, then stir in {ly}."],
+  ["Braise","Spread the {bd} with {mu} and add it to the pot."],
+  ["Braise","Simmer for 1½ to 3 hours, until the beef is very tender.",90],
+  ["Finish","Finish with {vi} and adjust the seasoning."]],
+ hack:["Cooking time.|Simmer at least 1½ hours; up to 3 hours gives softer meat and a more concentrated sauce."]});
+R.push({title:"Vol-au-vent with chicken à la reine",tab:"Vol-au-vent",sub:"Poached chicken and broth, small meatballs and mushrooms in a creamy velouté, served in puff pastry shells.",base:6,active:90,total:210,kcal:680,pr:42,
+ ing:[I("ch","whole chicken",1,"pc","l","Broth"),I("ce","celery stalks",4,"pc","l","Broth"),I("ca","carrots",2,"pc","l","Broth"),I("le","leeks",2,"pc","l","Broth"),I("on","brown onions",3,"pc","l","Broth"),I("ga","garlic cloves",4,"pc","l","Broth"),I("th","fresh thyme sprigs",4,"sprig","s","Broth"),I("ba","bay leaves",4,"pc","s","Broth"),I("ro","fresh rosemary sprigs",2,"sprig","s","Broth"),I("pa","parsley stems",1,"bunch","s","Broth"),I("pp","black peppercorns",15,"pc","s","Broth"),I("cl","cloves",2,"pc","s","Broth"),I("wa","cold water",null,"to cover","l","Broth"),
+  I("ps","puff pastry shells (ready-made)",6,"pc","l","Pastry shells",1),I("ey","egg yolk, to glaze the shells",1,"pc","l","Pastry shells"),
+  I("mi","minced meat",300,"g","l","Meatballs"),I("bc","breadcrumbs",15,"g","l","Meatballs"),
+  I("mu","mushrooms",250,"g","l","Velouté sauce"),I("bu","butter, total for the filling",74,"g","l","Velouté sauce"),I("g1","garlic cloves",1,"pc","l","Velouté sauce"),I("fl","plain flour",80,"g","l","Velouté sauce"),I("st","chicken stock, strained from the broth",1000,"ml","l","Velouté sauce"),I("mw","Madeira wine",15,"ml","s","Velouté sauce"),I("cr","cream",100,"ml","l","Velouté sauce"),I("le2","lemon",.5,"pc","s","Velouté sauce"),I("nu","nutmeg",null,"a pinch","s","Velouté sauce")],
+ st:[["Broth","Put {ch}, {ce}, {ca}, {le}, {on}, {ga}, {th}, {ba}, {ro}, {pa}, {pp} and {cl} in a large pot and cover with {wa}."],
+  ["Broth","Bring to a gentle simmer and cook until the chicken is cooked through and the broth is full of flavour.",90],
+  ["Broth","Lift out the chicken and strain the broth. Keep 1 litre for the sauce. Pull the chicken meat off the bones and shred it."],
+  ["Puff pastry shells","Brush the {ps} with {ey} and bake them following the packet instructions, until puffed and golden."],
+  ["Meatballs","Mix {mi} with {bc} and roll into small meatballs. Brown them in a little of the butter and set aside."],
+  ["Velouté sauce","In the same pan, cook {mu} in butter with {g1} until golden."],
+  ["Velouté sauce","Stir in {fl} and cook for 1–2 minutes. Gradually whisk in {st} and simmer until thickened."],
+  ["Velouté sauce","Add {mw} and {cr}. Season with {nu} and a squeeze of {le2}."],
+  ["Assembly","Fold the shredded chicken and the meatballs into the sauce and warm through."],
+  ["Assembly","Fill the warm shells and serve straight away."]],
+ hack:["Make it ahead.|Make the broth and the sauce a day early; bake the shells just before serving."]});
+R.push({title:"Ultimate brownies",tab:"Brownies",sub:"Fudgy brownies with browned butter, dark chocolate and a crackly top, finished with flaky sea salt. Amounts are for one tray (about 20 squares).",base:10,active:30,total:100,kcal:635,pr:8,
+ ing:[I("bu","unsalted butter",285,"g","l","Chocolate mixture"),I("dc","dark chocolate (60–70%)",225,"g","l","Chocolate mixture"),I("es","espresso powder",15,"g","l","Chocolate mixture"),
+  I("eg","eggs",6,"pc","l","Batter"),I("ws","white sugar",400,"g","l","Batter"),I("bs","brown sugar",100,"g","l","Batter"),I("va","vanilla extract",10,"ml","l","Batter"),I("sa","salt",10,"g","s","Batter"),I("fl","plain flour",125,"g","l","Batter"),I("co","Dutch cocoa powder",75,"g","l","Batter"),
+  I("fs","flaky sea salt",null,"to finish","s","Finish")],
+ st:[["Chocolate mixture","Brown {bu} in a saucepan. Pour the hot browned butter over {dc} and {es} and stir until smooth."],
+  ["Batter","Beat {eg}, {ws}, {bs}, {va} and {sa} for 10 minutes.",10],
+  ["Batter","Add the chocolate mixture."],
+  ["Batter","Fold in {fl} and {co}."],
+  ["Bake","Bake for 20 minutes at 180 °C.",20],
+  ["Bake","Remove the pan and tap it on the counter. Sprinkle with {fs}."],
+  ["Bake","Bake for another 20 minutes.",20],
+  ["Cool","Cool completely before cutting."]],
+ hack:["Check the salt.|10 g of salt is the amount in the original recipe. Taste a small test batch if you are unsure."]});
+R.push({title:"Jerusalem artichoke soup",tab:"Jerusalem soup",sub:"A smooth, nutty soup of Jerusalem artichokes, leek and potato finished with cream.",base:4,active:20,total:50,kcal:335,pr:7,
+ ing:[I("bu","butter",28,"g","l","Soup"),I("ol","olive oil",15,"ml","l","Soup"),I("le","leek, sliced",1,"pc","l","Soup"),I("on","brown onion, chopped",1,"pc","l","Soup"),I("ga","garlic cloves",4,"pc","l","Soup"),
+  I("ja","Jerusalem artichokes, chopped",500,"g","l","Soup"),I("po","potato, peeled and chopped",150,"g","l","Soup"),I("st","stock",1000,"ml","l","Soup"),I("ba","bay leaf",1,"pc","s","Soup"),I("th","fresh thyme sprigs",3,"sprig","s","Soup"),I("cr","cream",100,"ml","l","Soup"),
+  I("sg","sage leaves, to garnish",null,"optional","s","Garnish (optional)"),I("hz","hazelnuts, to garnish",null,"optional","s","Garnish (optional)"),I("tr","truffle oil, to garnish",null,"optional","s","Garnish (optional)")],
+ st:[["Base","Melt {bu} with {ol} in a large pot. Cook {le} and {on} gently until soft, then add {ga}."],
+  ["Simmer","Add {ja}, {po}, {st}, {ba} and {th}. Simmer until the vegetables are very tender.",25],
+  ["Blend","Remove the bay leaf and thyme stalks. Blend until smooth, stir in {cr} and season."],
+  ["Serve","Serve hot, with sage, hazelnuts or a few drops of truffle oil if you like."]],
+ hack:["Make it vegetarian.|Use vegetable stock."]});
+R.push({title:"Seared scallops with Jerusalem artichoke puree",tab:"Scallops & puree",sub:"Golden seared scallops on a silky Jerusalem artichoke puree with crisp pancetta and chives.",base:4,active:25,total:45,kcal:390,pr:23,
+ ing:[I("ja","Jerusalem artichokes, chopped",500,"g","l","Puree"),I("mi","milk",250,"ml","l","Puree"),I("st","stock",250,"ml","l","Puree"),I("bu","butter",40,"g","l","Puree"),I("ga","garlic cloves",1,"pc","l","Puree"),I("th","fresh thyme sprigs",1,"sprig","s","Puree"),
+  I("sc","sea scallops",12,"pc","l","Scallops and pancetta"),I("pa","pancetta",80,"g","l","Scallops and pancetta"),I("ne","neutral oil",15,"ml","l","Scallops and pancetta"),
+  I("ch","chives, to garnish",null,"to taste","s","Garnish"),I("tr","truffle oil, to finish",null,"a few drops","s","Garnish")],
+ st:[["Puree","Put {ja}, {mi}, {st}, {bu}, {ga} and {th} in a pan and simmer until the artichokes are very soft.",25],
+  ["Puree","Discard the thyme and blend until silky, loosening with a little of the cooking liquid if needed."],
+  ["Scallops","Fry {pa} until crisp, then set aside."],
+  ["Scallops","Pat {sc} dry. Sear them in {ne} in a very hot pan until deeply golden on both sides (about 1½–2 minutes per side)."],
+  ["Serve","Spoon the puree onto plates, top with the scallops and pancetta, and finish with {ch} and {tr}."]],
+ hack:["Better sear.|Pat the scallops very dry and don’t crowd the pan."]});
+R.push({title:"Steak tartare",tab:"Steak tartare",sub:"Hand-cut raw beef tenderloin with shallot, capers and cornichons, a little cognac and Tabasco, served with an egg yolk and truffle mayonnaise.",base:2,active:20,total:20,kcal:520,pr:35,
+ warn:"RAW FOOD RECIPE: contains raw beef and raw egg yolks. Use very fresh beef from a trusted butcher, keep everything cold and serve immediately. Not suitable for pregnant women, young children, older people or anyone with a weakened immune system.",
+ ing:[I("be","beef tenderloin",300,"g","l","Tartare"),I("sh","shallot, finely chopped",1,"pc","l","Tartare"),I("ca","capers",15,"g","l","Tartare"),I("co","cornichons",30,"g","l","Tartare"),I("ch","chives",15,"g","l","Tartare"),
+  I("wo","Worcestershire sauce",5,"ml","s","Tartare"),I("ke","ketchup",15,"g","l","Tartare"),I("cg","cognac",5,"ml","s","Tartare"),I("ta","Tabasco",null,"a few drops","s","Tartare"),I("ol","olive oil",15,"ml","l","Tartare"),
+  I("ey","egg yolks",2,"pc","l","Serving"),I("tm","truffle mayonnaise",30,"g","l","Serving")],
+ st:[["Food safety","RAW FOOD RECIPE. Keep the beef refrigerated until the moment you use it, use clean boards and knives, and serve straight away."],
+  ["Prepare","Finely dice {be} by hand. Finely chop {sh}, {ca}, {co} and {ch}."],
+  ["Mix","Mix the beef with the chopped ingredients, {wo}, {ke}, {cg}, {ta} and {ol}. Season to taste."],
+  ["Serve","Shape on plates, make a small dip in each and place one of the {ey} in it. Serve with {tm}."]],
+ hack:["Serve at once.|Keep the beef cold until you mix it, and serve it straight away."]});
+R.push({title:"Salmon tartare with avocado",tab:"Salmon tartare",sub:"Diced sushi-grade salmon with shallot, cucumber and herbs in a lime, soy and sesame dressing, served with avocado.",base:2,active:20,total:30,kcal:470,pr:27,
+ warn:"RAW FOOD RECIPE: contains raw fish. Use sushi-grade salmon from a trusted fishmonger, keep it cold and serve immediately. Not suitable for pregnant women, young children, older people or anyone with a weakened immune system.",
+ ing:[I("sa","sushi-grade salmon",250,"g","l","Tartare"),I("sh","shallot, finely chopped",1,"pc","l","Tartare"),I("cu","cucumber",30,"g","l","Tartare"),I("ch","chives",15,"g","l","Tartare"),I("di","dill",5,"g","s","Tartare"),
+  I("li","lime juice",15,"ml","l","Dressing"),I("so","soy sauce",5,"ml","s","Dressing"),I("ol","olive oil",15,"ml","l","Dressing"),I("se","sesame oil",2.5,"ml","s","Dressing"),I("dm","Dijon mustard",2.5,"ml","s","Dressing"),I("mi","white miso paste (optional miso version)",1,"tsp","s","Dressing"),
+  I("av","avocado",1,"pc","l","Serving")],
+ st:[["Food safety","RAW FOOD RECIPE. Keep the salmon refrigerated until the moment you use it and serve straight away."],
+  ["Prepare","Dice {sa} into small pieces. Finely chop {sh}, {cu}, {ch} and {di}."],
+  ["Dressing","Whisk {li}, {so}, {ol}, {se} and {dm}. For the miso version, whisk in {mi} too."],
+  ["Serve","Fold the dressing through the salmon just before serving. Serve with {av}."]],
+ hack:["Miso version.|Whisk 1 tsp white miso paste into the dressing."]});
 const NU=[[700,55],[1050,50],[450,7],[370,10],[470,17],[550,17],[900,30],[850,30]];NU.forEach((v,i)=>{R[i].kcal=v[0];R[i].pr=v[1]});
 const phm={};
 const getPh=()=>{if(phm[cur])return phm[cur];try{return localStorage.getItem("rsph:"+R[cur].title)}catch(_){return null}};
@@ -552,18 +667,11 @@ render();
 <script>
 // Recipe Studio v2: theme, home gallery + filters, shopping list, meal calendar
 const MT=["Breakfast","Lunch","Dinner","Snack"];
-const CATS=["Soups","Pasta","Salads","Main Courses","Desserts","Breakfast","Vegetarian","Vegan","Seafood","Meat","Healthy","Quick Meals"];
-const TAG=[["Soups","Meat","Healthy"],["Pasta","Main Courses","Meat"],["Soups","Vegetarian","Healthy"],["Soups","Vegetarian"],["Soups","Meat"],["Salads","Vegetarian","Healthy","Main Courses"],["Breakfast","Vegetarian"],["Main Courses","Vegetarian","Healthy"]];
-const EMO=["🍲","🍝","🎃","🥣","🧅","🥗","🍳","🥘"];
+const CATS=["Soups","Pasta","Salads","Starters","Main Courses","Desserts","Breakfast","Vegetarian","Vegan","Seafood","Meat","Healthy","Quick Meals"];
+const TAG=[["Soups","Meat","Healthy"],["Pasta","Main Courses","Meat"],["Soups","Vegetarian","Healthy"],["Soups","Vegetarian"],["Soups","Meat"],["Salads","Vegetarian","Healthy","Main Courses"],["Breakfast","Vegetarian"],["Main Courses","Vegetarian","Healthy"],["Desserts","Vegetarian"],["Desserts","Vegetarian"],["Desserts","Vegetarian"],["Main Courses","Meat"],["Main Courses","Meat"],["Desserts","Vegetarian"],["Soups"],["Main Courses","Seafood"],["Main Courses","Meat"],["Starters","Seafood","Healthy"]];
+const EMO=["🍲","🍝","🎃","🥣","🧅","🥗","🍳","🥘","🥕","🍰","🫐","🍺","🥧","🍫","🥣","🦪","🥩","🍣"];
 const BANDS=[["Under 300",0,300],["300-500",300,500],["500-700",500,700],["700-1000",700,1000],["1000+",1000,1e9]];
-// ---- Ingredient standard: no coriander / cilantro anywhere
-R.forEach((r,i)=>{
- const rm=[];
- r.ing.forEach(x=>{if(/coriander|cilantro/i.test(x.n)){if(/^parsley, coriander and mint/i.test(x.n))x.n="parsley and mint leaves";else rm.push(x.id)}});
- r.ing=r.ing.filter(x=>!rm.includes(x.id));
- r.st.forEach(s=>rm.forEach(id=>{s[1]=s[1].replace(new RegExp("(,|\\s+and)?\\s*\\{"+id+"\\}"),"")}));
- r.cats=[...(TAG[i]||[])];if(r.total<=60)r.cats.push("Quick Meals");
-});
+R.forEach((r,i)=>{r.cats=[...(TAG[i]||[])];if(r.total<=60)r.cats.push("Quick Meals")});
 // ---- Storage helpers (every access guarded)
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -576,15 +684,16 @@ const pad=x=>String(x).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+pad(d.getMonth
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const dl=d=>new Date(d+"T12:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
 const SZ=/^(large|small|medium|big)\s+/;
-const AL={"brown onion":"brown onions","yellow onion":"brown onions","yellow onions":"brown onions","garlic":"garlic cloves","garlic clove":"garlic cloves","unsalted butter":"butter","raw egg":"eggs","hard-boiled eggs":"eggs"};
-const PCW={"brown onions":150},TBG={"butter":14};
+const AL={"brown onion":"brown onions","yellow onion":"brown onions","yellow onions":"brown onions","garlic":"garlic cloves","garlic clove":"garlic cloves","unsalted butter":"butter","raw egg":"eggs","hard-boiled eggs":"eggs","bay leaf":"bay leaves","clove":"cloves","leek":"leeks","egg yolk":"eggs","egg yolks":"eggs","white sugar":"sugar","vegetable oil":"neutral oil","extra-virgin olive oil":"olive oil","fresh mushrooms":"mushrooms","fennel bulb":"fennel bulbs","onion":"brown onions","onions":"brown onions","cooking cream":"cream","rosemary":"fresh rosemary sprigs","warm vegetable or chicken stock":"vegetable or chicken stock"};
+const PCW={"brown onions":150,"carrots":100,"parsnips":150},TBG={"butter":14,"plain flour":8},TBM={"olive oil":15,"neutral oil":15,"soy sauce":15},TSG={"sugar":4};
 const canon=s=>{s=s.toLowerCase().replace(/\(.*?\)/g,"").trim().replace(SZ,"");return AL[s]||s};
 const SC=["Fruit","Vegetables","Dairy & Eggs","Meat, Fish & Poultry","Bakery","Dry Goods / Pantry","Canned & Jarred Foods","Herbs & Spices","Frozen Foods","Beverages","Alcohol","Miscellaneous"];
-const CR=[[/wine|cognac|sherry/,10],[/stock|paste|worcestershire|coconut milk|tikka/,6],[/dried shiitake|\bflour\b|\bsugar\b|lentil|freekeh|grains|\brice\b|rigatoni|pasta|dukkah|almond|walnut|honey|maple|\boil\b|vinegar|soy sauce|breadcrumb|fried shallots/,5],[/bay leaves|rosemary|thyme|parsley|\bmint\b|\bdill\b|chives|curry leaves|\bherbs?\b|cumin|paprika|turmeric|^cloves$|chilli flakes|cayenne|cajun|sumac|\bsalt\b|\bpepper\b/,7],[/lemon|\blimes?\b|pomegranate|apple/,0],[/onion|shallot|garlic|cauliflower|parsnip|potato|carrot|leek|squash|mushroom|eggplant|fennel|sprout|courgette|capsicum|chilli|broccolini|peas|kale|tomato/,1],[/butter|cream|milk|egg|parmesan|gruy|cheese|labneh|yoghurt|cr[eè]me/,2],[/chicken|pork|beef|veal|mince/,3],[/baguette|roti|kataifi|bread/,4]];
+const CR=[[/\bberries\b/,8],[/wine|cognac|sherry|\bbeer\b|frangelico|tia maria|\brum\b|baileys/,10],[/\bcoffee\b/,9],[/stock|paste|worcestershire|coconut milk|tikka|crushed pineapple|ketchup|mustard|mayonnaise|capers|cornichons|tabasco/,6],[/dried shiitake|\bflour\b|\bsugar\b|lentil|freekeh|grains|\brice\b|rigatoni|pasta|dukkah|almond|walnut|hazelnut|honey|maple|syrup|\boil\b|vinegar|soy sauce|breadcrumb|fried shallots|baking powder|bicarbonate|custard powder|cocoa|espresso|chocolate|sprinkles|biscuits|vanilla/,5],[/bay leaves|rosemary|thyme|parsley|\bmint\b|\bdill\b|chives|curry leaves|\bherbs?\b|\bsage\b|cumin|paprika|turmeric|^cloves$|cinnamon|nutmeg|peppercorns|chilli flakes|cayenne|cajun|sumac|\bsalt\b|\bpepper\b/,7],[/puff pastry/,8],[/lemon|\blimes?\b|pomegranate|apple|avocado/,0],[/onion|shallot|garlic|cauliflower|parsnip|potato|carrot|leek|squash|mushroom|eggplant|fennel|sprout|courgette|capsicum|chilli|broccolini|peas|kale|tomato|cucumber|celery|artichoke/,1],[/butter|cream|milk|egg|parmesan|gruy|cheese|labneh|yoghurt|cr[eè]me|margarine/,2],[/chicken|pork|beef|veal|mince|pancetta|scallop|salmon|duck|fish/,3],[/baguette|roti|kataifi|bread/,4]];
 const scat=nm=>{const r=CR.find(x=>x[0].test(nm));return r?r[1]:11};
 const rnd=(v,u)=>u=="g"||u=="ml"?Math.max(5,Math.round(v/5)*5):(u=="tsp"||u=="tbsp")?Math.max(.25,Math.round(v*4)/4):Math.max(1,Math.ceil(v-1e-9));
 const fq=(v,u)=>(+v.toFixed(2))+(u&&u!="pc"?" "+u:"");
 const stp=u=>u=="g"||u=="ml"?50:(u=="tsp"||u=="tbsp")?.5:1;
+ICO.push([/chocolate|cocoa/,"🍫"],[/scallop|salmon/,"🐟"],[/beer/,"🍺"],[/avocado/,"🥑"],[/pineapple/,"🍍"],[/berries/,"🫐"],[/cucumber|celery/,"🥒"],[/pancetta/,"🥓"],[/sugar|flour|baking|custard|biscuits|cinnamon|vanilla/,"🥄"]);
 const ph=i=>phm[i]||(()=>{try{return localStorage.getItem("rsph:"+R[i].title)}catch(_){return null}})();
 // ---- Theme
 const isDark=()=>(document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))=="dark";
@@ -617,16 +726,17 @@ function gal(){
  document.querySelectorAll("#cc button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.cat==S.cat));
  $("#gal").innerHTML=ids.length?ids.map(i=>{const r=R[i];return `<article class="rc">${tile(i)}<div class="rb"><span class="tg">${r.cats[0]}</span><h3>${r.title}</h3><p class="mt">Prep ${hm(r.active)} · Total ${hm(r.total)}<br>Serves ${r.base} · ~${r.kcal} kcal per person</p><div class="row"><button class="alt sm" data-quick="${i}">Quick view</button><button class="go sm" data-open="${i}">Open</button></div></div></article>`}).join(""):`<div class="emp" style="grid-column:1/-1">No recipes match these filters yet.<br>Try removing a filter.</div>`}
 function quick(i){const r=R[i];modal(`<h3>${r.title}</h3><p class="est">${r.sub}</p><p><b>${hm(r.active)}</b> hands-on · <b>${hm(r.total)}</b> total · serves <b>${r.base}</b> · ~${r.kcal} kcal per person</p><h4>Ingredients (for ${r.base})</h4><ul class="in">${r.ing.map(x=>`<li><span class="nm">${esc(x.n)}</span><b>${amt(x,r.base,r.base)}</b></li>`).join("")}</ul><div class="btns"><button class="go" data-open="${i}">Open recipe</button><button class="alt" data-act="x">Close</button></div>`)}
-function openR(i){closeM();cur=i;n=R[i].base>=6?6:4;S.view="recipe";draw(1)}
+function openR(i){closeM();cur=i;n=[2,4,6,8,10].includes(R[i].base)?R[i].base:(R[i].base>=6?6:4);S.view="recipe";draw(1)}
 // ---- Shopping list (derived from the meal plan)
 function lines(){
  const m={};
  plan.forEach(p=>{const r=R[p.r];if(!r)return;const lin=p.p/r.base,sf=lin>1?1+(lin-1)*.75:1-(1-lin)*.75;
   r.ing.forEach(i=>{const nm=canon(i.n.replace(/\(.*?\)/g,"").split(",")[0]),fx=i.a==null;if(/^(cold )?water$/.test(nm))return;
-   let u=fx?"":i.u,v=fx?null:i.a*(i.s=="s"?sf:lin);if(!fx&&u=="g"&&PCW[nm]){v/=PCW[nm];u="pc"}if(!fx&&u=="tbsp"&&TBG[nm]){v*=TBG[nm];u="g"}
+   let u=fx?"":i.u,v=fx?null:i.a*(i.s=="s"?sf:lin);if(!fx&&u=="g"&&PCW[nm]){v/=PCW[nm];u="pc"}if(!fx&&u=="tbsp"&&TBG[nm]){v*=TBG[nm];u="g"}if(!fx&&u=="tbsp"&&TBM[nm]){v*=TBM[nm];u="ml"}if(!fx&&u=="tsp"&&TSG[nm]){v*=TSG[nm];u="g"}
    const key=nm+"|"+u,e=m[key]||(m[key]={key,nm,u,fx,t:0,from:[],txt:fx?i.u:""});if(!fx)e.t+=v;
    e.from.push({t:r.tab||r.title,p:p.p,v,d:p.d,u,txt:i.u})})});
- return Object.values(m).map(e=>(e.t=e.fx?0:rnd(e.t,e.u),e)).sort((a,b)=>a.nm.localeCompare(b.nm))}
+ const A=Object.values(m);A.filter(e=>e.fx).forEach(e=>{const t=A.find(x=>!x.fx&&x.nm==e.nm);if(t){t.from.push(...e.from);e.gone=1}});
+ return A.filter(e=>!e.gone).map(e=>(e.t=e.fx?0:rnd(e.t,e.u),e)).sort((a,b)=>a.nm.localeCompare(b.nm))}
 const qty=(key,q,u)=>`<div class="qty"><button data-act="dec" data-key="${esc(key)}" aria-label="Decrease">−</button><input class="fi qi" type="number" min="0" step="any" value="${q}" data-qk="${esc(key)}" aria-label="Quantity"><span class="un">${u=="pc"?"pcs":esc(u||"")}</span><button data-act="inc" data-key="${esc(key)}" aria-label="Increase">+</button></div>`;
 function shopView(){
  const L=lines(),act=L.filter(e=>!shop.have[e.key]),home=L.filter(e=>shop.have[e.key]);
@@ -660,7 +770,7 @@ function draw(top){
  document.querySelectorAll("#nv .tab").forEach(b=>{const v=b.dataset.nav;b.setAttribute("aria-pressed",v==(S.view=="recipe"?"home":S.view))});
  const sb=$("#nv [data-nav=shop]");if(sb){const c=lines().filter(e=>!shop.have[e.key]).length+shop.man.length;sb.textContent="Shopping List"+(c?" ("+c+")":"")}
  const a=$("#app");
- if(S.view=="recipe"){render0();const b=$(".pbtn");if(b)b.textContent=ph(cur)?"Change recipe image":"Add recipe image";a.insertAdjacentHTML("afterbegin",`<div class="pl row" style="margin-bottom:12px"><button class="alt sm" data-nav="home">← All recipes</button><button class="alt sm" data-act="planit">Plan this meal</button></div>`)}
+ if(S.view=="recipe"){render0();const w=R[cur].warn,hh=a.querySelector(".lead");if(w&&hh)hh.insertAdjacentHTML("afterend",`<p class="note"><b>${esc(w)}</b></p>`);const b=$(".pbtn");if(b)b.textContent=ph(cur)?"Change recipe image":"Add recipe image";a.insertAdjacentHTML("afterbegin",`<div class="pl row" style="margin-bottom:12px"><button class="alt sm" data-nav="home">← All recipes</button><button class="alt sm" data-act="planit">Plan this meal</button></div>`)}
  else a.innerHTML=S.view=="shop"?shopView():S.view=="cal"?calView():homeView();
  if(S.view=="home")gal();
  if(top)scrollTo(0,0)}
