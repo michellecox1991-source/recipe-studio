@@ -24,20 +24,6 @@ const $=s=>document.querySelector(s);
 const fill=(t,r)=>t.replace(/\{(\w+)\}/g,(m,k)=>{const i=r.ing.find(x=>x.id==k);return i?`<b>${amt(i,n,r.base)} ${i.sn||i.n}</b>`:m});
 const hm=m=>m>=60?Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":""):m+" min";
 function groups(a,k){const o=[];a.forEach(x=>{const g=k(x);let e=o.find(y=>y[0]==g);if(!e)o.push(e=[g,[]]);e[1].push(x)});return o}
-function render(){
- const r=R[cur];
- $("#tabs").innerHTML=R.map((x,i)=>`<button class="tab" aria-pressed="${i==cur}" data-r="${i}">${x.title.split(" with ")[0]}</button>`).join("");
- const big=n>r.base*1.5;
- $("#app").innerHTML=`<div class="hero"><div><h1>${r.title}</h1><p class="sub">${r.sub}</p>
- <div class="chips"><span class="chip">Hands-on ${hm(r.active)}</span><span class="chip">Total ${hm(r.total)}</span><span class="chip">Written for ${r.base} people</span></div>
- <div class="por"><b>Cooking for</b>${[2,4,6,8,10].map(p=>`<button class="pb" aria-pressed="${p==n}" data-p="${p}" aria-label="${p} people">${p}</button>`).join("")}</div>
- <button class="go" id="gocook">Start cooking</button></div>
- <div class="photo"><div class="em">${cur?"🍝":"🍲"}</div><div>Your photo goes here</div></div></div>
- ${big?`<p class="note">Bigger batch: use a larger pot and wider pans, and roast or bake in batches. Times stay the same, but heating up takes longer.</p>`:""}
- <p class="est">~ means start with this amount and adjust to taste. Times and amounts marked as estimates were not in the original recipe.</p>
- <div class="cols"><div class="ing"><h2>Ingredients</h2>${groups(r.ing,x=>x.g).map(([g,l],gi)=>`<h3 class="c${gi%5}">${g}</h3><ul>${l.map(i=>{const key=cur+i.id+i.g;return `<li class="${ck[key]?"done":""}"><input type="checkbox" data-k="${key}" ${ck[key]?"checked":""} aria-label="Ready"><span class="ic">${ico(i.n)}</span><span class="a">${amt(i,n,r.base)}</span><span>${i.n}${i.e?' <span class="est">(estimate)</span>':""}</span></li>`}).join("")}</ul>`).join("")}</div>
- <div><h2>Method</h2>${groups(r.st,x=>x[0]).map(([g,l],gi)=>`<h3 class="c${gi%5}">${g}</h3><ol class="st">${l.map(s=>`<li>${fill(s[1],r)}${s[2]?`<span class="tm">${s[2]} min</span>`:""}</li>`).join("")}</ol>`).join("")}</div></div>`;
-}
 document.addEventListener("click",e=>{
  const t=e.target.closest("[data-r],[data-p],#gocook");if(!t)return;
  if(t.dataset.r!=null){cur=+t.dataset.r;n=[2,4,6,8,10].includes(R[cur].base)?R[cur].base:(R[cur].base>=6?6:4);render()}
@@ -154,7 +140,7 @@ ICO.push([/chocolate|cocoa/,"🍫"],[/scallop|salmon/,"🐟"],[/beer/,"🍺"],[/
 const ph=i=>phm[i]||(()=>{try{return localStorage.getItem("rsph:"+R[i].title)}catch(_){return null}})();
 // ---- Theme
 const isDark=()=>(document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))=="dark";
-function themeUI(){const b=$("#th");if(b)b.textContent=isDark()?"☀️ Light":"🌙 Dark"}
+function themeUI(){const b=$("#th");if(b)b.textContent=isDark()?"Light":"Dark"}
 function toggleTheme(){const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;sv("rs-theme",t);themeUI()}
 {const t=ld("rs-theme",null);if(t)document.documentElement.dataset.theme=t}
 // ---- Modal
@@ -167,7 +153,7 @@ render=function(){draw()};
 function tile(i,ov){const u=ph(i),r=R[i];return `<button class="tl" data-open="${i}" style="--h:${i*47%360}" aria-label="Open ${esc(r.title)}">${u?`<img class="ph" src="${u}" alt="">`:`<span class="em" aria-hidden="true">${r.emoji||"🍽️"}</span>`}${ov?`<span class="ov">${r.tab||r.title}</span>`:""}</button>`}
 function homeView(){
  const pop=[5,2,4,7].filter(i=>R[i]);
- return `<section class="hero2"><div><h1>Cook, plan and shop in one place.</h1><p class="sub">Browse ${R.length} recipes, plan only the dates you choose and let your shopping list build itself.</p><div class="btns"><button class="go" data-nav="cal">Plan meals</button><button class="alt" data-nav="shop">Shopping list</button></div></div>
+ return `<section class="hero2"><div><span class="eyebrow">Personal culinary archive</span><h1>Seasonal Kitchen Index</h1><p class="sub">Browse ${R.length} recipes, plan only the dates you choose and let your shopping list build itself.</p><div class="btns"><button class="go" data-nav="cal">Plan meals</button><button class="alt" data-nav="shop">Shopping list</button></div></div>
  <div><div class="est" style="margin-bottom:6px">Popular dishes</div><div class="col">${pop.map(i=>tile(i,1)).join("")}</div></div></section>
  <h2 class="sec2">Browse by category</h2><div class="cc" id="cc">${CATS.map(c=>`<button data-cat="${c}" aria-pressed="${S.cat==c}">${c} (${catN(c)})</button>`).join("")}</div>
  <h2 class="sec2">Dietary</h2><div class="cc" id="dc" role="group" aria-label="Dietary filters">${Object.keys(DIETS).map(d=>`<button data-diet="${d}" aria-pressed="${S.diet.includes(d)}">${d}</button>`).join("")}</div>
@@ -235,7 +221,7 @@ function calView(){
  const el=eligible(S.pm);if(!el.includes(S.pr))S.pr=el.length?el[0]:null;
  const wk=S.sel?weekOf(S.sel):[],cw=plan.filter(p=>wk.includes(p.d)).length,clearBtns=S.sel?`<div class="row" style="margin:10px 0"><button class="alt sm" data-act="clrday" ${plan.some(p=>p.d==S.sel)?"":"disabled"}>Clear Day</button><button class="alt sm" data-act="clrweek" ${cw?"":"disabled"}>Clear Week</button></div>`:"";
  const day=S.sel?plan.filter(p=>p.d==S.sel).sort((a,b)=>MT.indexOf(a.m)-MT.indexOf(b.m)):[];
- const side=!S.sel?`<p class="est">Pick a date to plan. Only the dates you choose are planned.</p>`:`<h3 style="margin-top:0">${dl(S.sel)}</h3>${day.length?`<ul class="l">${day.map(p=>`<li class="si"><span class="mc">${p.m}</span><div class="sn"><b>${R[p.r].tab||R[p.r].title}</b></div><label class="est">People <select class="fi" style="width:auto" data-pp="${p.id}">${opt(people,p.p)}</select></label><button class="alt sm ic" data-act="del" data-key="${p.id}" aria-label="Remove ${p.m}: ${esc(R[p.r].tab||R[p.r].title)}" title="Remove">🗑</button></li>`).join("")}</ul>`:`<p class="est">Nothing planned for this date yet.</p>`}
+ const side=!S.sel?`<p class="est">Pick a date to plan. Only the dates you choose are planned.</p>`:`<h3 style="margin-top:0">${dl(S.sel)}</h3>${day.length?`<ul class="l">${day.map(p=>`<li class="si"><span class="mc">${p.m}</span><div class="sn"><b>${R[p.r].tab||R[p.r].title}</b></div><label class="est">People <select class="fi" style="width:auto" data-pp="${p.id}">${opt(people,p.p)}</select></label><button class="alt sm" data-act="del" data-key="${p.id}" aria-label="Remove ${p.m}: ${esc(R[p.r].tab||R[p.r].title)}" title="Remove">Remove</button></li>`).join("")}</ul>`:`<p class="est">Nothing planned for this date yet.</p>`}
  ${clearBtns}<div class="fb"><label>Meal type<select class="fi" data-ps="pm">${opt(MT,S.pm)}</select></label><label>Recipe<select class="fi" data-ps="pr">${recOpts(S.pm)}</select></label><label>People<select class="fi" data-ps="pp">${opt(people,S.pp)}</select></label><button class="go sm" data-act="add" ${el.length?"":"disabled"}>Add to plan</button></div><p class="est">Ingredients scale to the people count and join your shopping list automatically.</p>`;
  return `<h2>Meal calendar</h2><div class="cl2"><div><div class="mh"><button class="alt sm" data-act="mo" data-key="-1" aria-label="Previous month">‹</button><h2>${new Date(y,m,1).toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h2><button class="alt sm" data-act="mo" data-key="1" aria-label="Next month">›</button></div><div class="cal">${cells}</div></div><div>${side}</div></div>`}
 function relHtml(r){
@@ -309,7 +295,7 @@ RI=Object.fromEntries(R.map((r,i)=>[r.id,i]));
 // Saved plans point at recipes by stable id (rid); the index r is recomputed here, so adding or reordering recipes cannot break them. Older plans without rid are upgraded; entries whose recipe no longer exists are dropped.
 plan=plan.map(p=>{if(p.rid==null&&R[p.r])p.rid=R[p.r].id;const i=RI[p.rid];if(i==null)return null;p.r=i;return p}).filter(Boolean);save();
 // ---- Init
-$(".brand").outerHTML=`<header class="hd"><div class="brand">Recipe Studio</div><button class="alt sm" id="th" data-act="theme" aria-label="Switch between light and dark mode"></button></header><nav class="tabs nv" id="nv" aria-label="Main"><button class="tab" data-nav="home">Recipes</button><button class="tab" data-nav="shop">Shopping List</button><button class="tab" data-nav="cal">Meal Calendar</button></nav>`;
+$(".brand").outerHTML=`<header class="hd"><div><span class="brand">Recipe Studio</span><span class="btag">Kitchen Edition</span></div><button class="alt sm" id="th" data-act="theme" aria-label="Switch between light and dark mode"></button></header><nav class="tabs nv" id="nv" aria-label="Main"><button class="tab" data-nav="home">Recipes</button><button class="tab" data-nav="shop">Shopping List</button><button class="tab" data-nav="cal">Meal Calendar</button></nav>`;
 document.body.insertAdjacentHTML("beforeend",`<div id="md" role="dialog" aria-modal="true"><div class="bx"></div></div>`);
 themeUI();draw();
 if(ING.length){const a=auditCatalogue();if(Object.values(a).some(x=>x.length))console.warn("ingredients.json audit:",a)}else console.warn("ingredients.json not loaded; the app works without it (shopping list unchanged).");
